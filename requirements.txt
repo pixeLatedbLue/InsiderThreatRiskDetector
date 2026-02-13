@@ -1,0 +1,28 @@
+# Insider Fraud Detection — Dependencies
+# Install with: pip install -r requirements.txt
+
+# Network scanning & packet capture
+scapy>=2.5.0
+
+# System monitoring
+psutil>=5.9.0
+
+# Windows USB detection (WMI)
+wmi>=1.5.1; sys_platform == 'win32'
+pywin32>=306; sys_platform == 'win32'
+
+# Dashboard
+streamlit>=1.28.0
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Agent communication
+flask>=3.0.0
+requests>=2.31.0
+
+# AI Anomaly Detection (existing main.py)
+scikit-learn>=1.3.0
+shap>=0.42.0
+
+# Blockchain logging (existing main.py)
+web3>=6.0.0

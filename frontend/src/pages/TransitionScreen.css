@@ -1,0 +1,192 @@
+.transition-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+/* ── Background ────────────────────────────────────────────────────── */
+
+.trans-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+}
+
+.hex-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(124, 58, 237, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124, 58, 237, 0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
+}
+
+.trans-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+}
+
+.trans-orb-1 {
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(124, 58, 237, 0.2), transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulse-glow 4s ease-in-out infinite;
+}
+
+.trans-orb-2 {
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(6, 182, 212, 0.15), transparent 70%);
+    top: 30%;
+    right: 20%;
+    animation: float 6s ease-in-out infinite;
+}
+
+/* ── Content ───────────────────────────────────────────────────────── */
+
+.transition-content {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    padding: 40px;
+}
+
+/* ── Shield ────────────────────────────────────────────────────────── */
+
+.shield-wrapper {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.shield-outer-ring {
+    position: absolute;
+    inset: 0;
+}
+
+.ring-svg {
+    width: 100%;
+    height: 100%;
+}
+
+.shield-icon-wrap {
+    position: relative;
+    z-index: 2;
+}
+
+.shield-main {
+    color: var(--accent-purple-light);
+    filter: drop-shadow(0 0 20px rgba(124, 58, 237, 0.5));
+}
+
+.shield-check {
+    color: var(--accent-green);
+    filter: drop-shadow(0 0 20px rgba(16, 185, 129, 0.5));
+}
+
+/* ── Welcome Text ──────────────────────────────────────────────────── */
+
+.welcome-text {
+    text-align: center;
+}
+
+.welcome-text h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.role-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    background: rgba(124, 58, 237, 0.15);
+    border: 1px solid rgba(124, 58, 237, 0.3);
+    border-radius: var(--radius-full);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent-purple-light);
+}
+
+/* ── Boot Sequence ─────────────────────────────────────────────────── */
+
+.boot-sequence {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    width: 100%;
+    max-width: 380px;
+}
+
+.boot-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+}
+
+.step-icon {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.step-label {
+    white-space: nowrap;
+}
+
+.step-cursor {
+    width: 6px;
+    height: 14px;
+    background: currentColor;
+    margin-left: 2px;
+}
+
+/* ── Progress ──────────────────────────────────────────────────────── */
+
+.progress-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 380px;
+}
+
+.progress-track {
+    flex: 1;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: var(--gradient-primary);
+    border-radius: var(--radius-full);
+    box-shadow: 0 0 10px rgba(124, 58, 237, 0.5);
+}
+
+.progress-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    min-width: 36px;
+    text-align: right;
+}
