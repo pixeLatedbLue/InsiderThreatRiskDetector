@@ -19,6 +19,7 @@ const TABS = [
     { id: 'traffic', label: 'Traffic', icon: BarChart3 },
     { id: 'usb', label: 'USB Events', icon: Usb },
     { id: 'agents', label: 'Agents', icon: Server },
+    { id: 'analytics', label: 'Analytics', icon: HardDrive },
     { id: 'alerts', label: 'Alerts', icon: AlertTriangle },
 ]
 
@@ -214,6 +215,17 @@ export default function Dashboard({ user, onLogout }) {
                     )}
                     {activeTab === 'usb' && <USBTab events={usbEvents} onStart={handleStartUSB} />}
                     {activeTab === 'agents' && <AgentsTab data={agents} localIp={summary?.local_ip} />}
+                    {activeTab === 'analytics' && (
+                        <AnalyticsTab
+                            devices={devices}
+                            trafficData={trafficData}
+                            usbEvents={usbEvents}
+                            agents={agents}
+                            alerts={alerts}
+                            summary={summary}
+                            vendorData={vendorChartData}
+                        />
+                    )}
                     {activeTab === 'alerts' && <AlertsTab alerts={alerts} onClear={handleClearAlerts} />}
                 </div>
             </main>
@@ -715,6 +727,273 @@ function AlertsTab({ alerts, onClear }) {
                     <p>No security alerts detected.</p>
                 </div>
             )}
+        </div>
+    )
+}
+
+/* ── Analytics Tab ─────────────────────────────────────────────────── */
+
+function AnalyticsTab({ devices, trafficData, usbEvents, agents, alerts, summary, vendorData }) {
+    // System stats calculations
+    const totalDevices = devices.length
+    const totalUSBEvents = usbEvents.length
+    const totalAgents = Object.keys(agents.registry || {}).length
+    const totalAlerts = alerts.length
+    const totalTraffic = trafficData?.total_traffic || 0
+
+    // USB activity by type
+    const usbInsertions = usbEvents.filter(e => e.event_type === 'INSERT').length
+    const usbRemovals = usbEvents.filter(e => e.event_type === 'REMOVE').length
+
+    const usbActivityData = [
+        { name: 'Insertions', value: usbInsertions },
+        { name: 'Removals', value: usbRemovals },
+    ]
+
+    // Alert severity breakdown
+    const alertsByType = alerts.reduce((acc, a) => {
+        const severity = a.severity || 'info'
+        acc[severity] = (acc[severity] || 0) + 1
+        return acc
+    }, {})
+
+    const alertSeverityData = [
+        { name: 'Critical', value: alertsByType.critical || 0, color: '#ef4444' },
+        { name: 'Warning', value: alertsByType.warning || 0, color: '#f59e0b' },
+        { name: 'Info', value: alertsByType.info || 0, color: '#3b82f6' },
+    ]
+
+    // Network activity metrics
+    const networkMetrics = [
+        { label: 'Total Devices', value: totalDevices, icon: MonitorSmartphone, color: '#7c3aed' },
+        { label: 'Remote Agents', value: totalAgents, icon: Server, color: '#10b981' },
+        { label: 'USB Events', value: totalUSBEvents, icon: Usb, color: '#f59e0b' },
+        { label: 'Alerts Raised', value: totalAlerts, icon: AlertTriangle, color: '#ef4444' },
+    ]
+
+    return (
+        <div className="tab-panel">
+            <div className="panel-header">
+                <h3><HardDrive size={18} /> System Analytics</h3>
+            </div>
+
+            {/* Network Activity Metrics */}
+            <div className="section-card">
+                <h3 className="section-title">
+                    <BarChart3 size={18} />
+                    System Activity Summary
+                </h3>
+                <div className="metrics-grid">
+                    {networkMetrics.map((m, i) => {
+                        const Icon = m.icon
+                        return (
+                            <motion.div
+                                key={m.label}
+                                className="metric-card"
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: i * 0.1 }}
+                                style={{ background: `linear-gradient(135deg, ${m.color}22, transparent)` }}
+                            >
+                                <div className="metric-icon" style={{ color: m.color }}>
+                                    <Icon size={22} />
+                                </div>
+                                <div className="metric-value" style={{ color: m.color }}>
+                                    {m.value}
+                                </div>
+                                <div className="metric-label">{m.label}</div>
+                            </motion.div>
+                        )
+                    })}
+                </div>
+            </div>
+
+            <div className="overview-grid">
+                {/* Alert Severity Breakdown */}
+                {alertSeverityData.some(d => d.value > 0) && (
+                    <div className="section-card">
+                        <h3 className="section-title">
+                            <AlertTriangle size={18} />
+                            Alert Severity Breakdown
+                        </h3>
+                        <div className="chart-container">
+                            <ResponsiveContainer width="100%" height={250}>
+                                <PieChart>
+                                    <Pie
+                                        data={alertSeverityData.filter(d => d.value > 0)}
+                                        cx="50%"
+                                        cy="50%"
+                                        outerRadius={90}
+                                        innerRadius={50}
+                                        paddingAngle={3}
+                                        dataKey="value"
+                                    >
+                                        {alertSeverityData.map((entry, index) => (
+                                            <Cell key={`cell-${index}`} fill={entry.color} />
+                                        ))}
+                                    </Pie>
+                                    <Tooltip
+                                        contentStyle={{
+                                            background: 'rgba(17,24,39,0.95)',
+                                            border: '1px solid rgba(124,58,237,0.3)',
+                                            borderRadius: '8px',
+                                            color: '#f1f5f9',
+                                        }}
+                                    />
+                                    <Legend
+                                        wrapperStyle={{ fontSize: '0.75rem', color: '#94a3b8' }}
+                                    />
+                                </PieChart>
+                            </ResponsiveContainer>
+                        </div>
+                    </div>
+                )}
+
+                {/* USB Activity */}
+                {usbActivityData.some(d => d.value > 0) && (
+                    <div className="section-card">
+                        <h3 className="section-title">
+                            <Usb size={18} />
+                            USB Activity Distribution
+                        </h3>
+                        <div className="chart-container">
+                            <ResponsiveContainer width="100%" height={250}>
+                                <BarChart data={usbActivityData}>
+                                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                                    <XAxis dataKey="name" tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                                    <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                                    <Tooltip
+                                        contentStyle={{
+                                            background: 'rgba(17,24,39,0.95)',
+                                            border: '1px solid rgba(124,58,237,0.3)',
+                                            borderRadius: '8px',
+                                            color: '#f1f5f9',
+                                        }}
+                                    />
+                                    <Bar dataKey="value" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                                </BarChart>
+                            </ResponsiveContainer>
+                        </div>
+                    </div>
+                )}
+
+                {/* Data Usage per Device */}
+                {trafficData?.summary && trafficData.summary.length > 0 && (
+                    <div className="section-card">
+                        <h3 className="section-title">
+                            <Activity size={18} />
+                            Data Usage per Device
+                        </h3>
+                        <div className="chart-container">
+                            <ResponsiveContainer width="100%" height={300}>
+                                <BarChart data={trafficData.summary.slice(0, 10).map(s => ({
+                                    ip: s.ip?.replace(/192\.168\.\d+\./, '..') || s.ip,
+                                    Downloaded: s.bytes_in || 0,
+                                    Uploaded: s.bytes_out || 0,
+                                }))}>
+                                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                                    <XAxis
+                                        dataKey="ip"
+                                        tick={{ fill: '#94a3b8', fontSize: 11 }}
+                                        angle={-15}
+                                        textAnchor="end"
+                                        height={60}
+                                    />
+                                    <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                                    <Tooltip
+                                        contentStyle={{
+                                            background: 'rgba(17,24,39,0.95)',
+                                            border: '1px solid rgba(124,58,237,0.3)',
+                                            borderRadius: '8px',
+                                            color: '#f1f5f9',
+                                        }}
+                                        formatter={(value) => {
+                                            // Format bytes to readable units
+                                            if (value < 1024) return `${value} B`;
+                                            if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`;
+                                            if (value < 1024 * 1024 * 1024) return `${(value / (1024 * 1024)).toFixed(1)} MB`;
+                                            return `${(value / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+                                        }}
+                                    />
+                                    <Legend
+                                        wrapperStyle={{ fontSize: '0.75rem', color: '#94a3b8' }}
+                                    />
+                                    <Bar dataKey="Downloaded" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                                    <Bar dataKey="Uploaded" fill="#ef4444" radius={[4, 4, 0, 0]} />
+                                </BarChart>
+                            </ResponsiveContainer>
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {/* Vendor Distribution */}
+            {vendorData && vendorData.length > 0 && (
+                <div className="section-card">
+                    <h3 className="section-title">
+                        <HardDrive size={18} />
+                        Device Vendor Distribution
+                    </h3>
+                    <div className="chart-container">
+                        <ResponsiveContainer width="100%" height={300}>
+                            <BarChart data={vendorData}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                                <XAxis
+                                    dataKey="name"
+                                    tick={{ fill: '#94a3b8', fontSize: 11 }}
+                                    angle={-45}
+                                    textAnchor="end"
+                                    height={80}
+                                />
+                                <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                                <Tooltip
+                                    contentStyle={{
+                                        background: 'rgba(17,24,39,0.95)',
+                                        border: '1px solid rgba(124,58,237,0.3)',
+                                        borderRadius: '8px',
+                                        color: '#f1f5f9',
+                                    }}
+                                />
+                                <Bar dataKey="value" fill="#7c3aed" radius={[4, 4, 0, 0]} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
+            )}
+
+            {/* System Information */}
+            <div className="section-card">
+                <h3 className="section-title">
+                    <Shield size={18} />
+                    System Information
+                </h3>
+                <div className="info-banner" style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                        <span style={{ color: '#94a3b8' }}>Local IP Address</span>
+                        <code style={{ color: '#7c3aed' }}>{summary?.local_ip || 'N/A'}</code>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                        <span style={{ color: '#94a3b8' }}>Last Network Scan</span>
+                        <span style={{ color: '#f1f5f9', fontFamily: 'var(--font-mono)', fontSize: '0.75rem' }}>
+                            {summary?.last_scan_time?.slice(0, 19) || 'Never'}
+                        </span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                        <span style={{ color: '#94a3b8' }}>Traffic Monitoring</span>
+                        <span style={{
+                            color: summary?.traffic_running ? '#10b981' : '#ef4444',
+                            fontWeight: '600',
+                            fontSize: '0.8rem'
+                        }}>
+                            {summary?.traffic_running ? '● Active' : '○ Inactive'}
+                        </span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0' }}>
+                        <span style={{ color: '#94a3b8' }}>Total Network Traffic</span>
+                        <code style={{ color: '#3b82f6' }}>{summary?.total_traffic_fmt || '0 B'}</code>
+                    </div>
+                </div>
+            </div>
         </div>
     )
 }

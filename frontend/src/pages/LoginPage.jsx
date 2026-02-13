@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { Shield, Eye, EyeOff, Lock, User, AlertCircle } from 'lucide-react'
 import api from '../api'
 import './LoginPage.css'
+import './FiberCable.css'
 
 export default function LoginPage({ onLogin }) {
     const [username, setUsername] = useState('')
@@ -40,18 +41,76 @@ export default function LoginPage({ onLogin }) {
             exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.5 }}
         >
-            {/* Animated background */}
+            {/* Data Cable Interior Background */}
             <div className="login-bg">
-                <div className="bg-orb bg-orb-1" />
-                <div className="bg-orb bg-orb-2" />
-                <div className="bg-orb bg-orb-3" />
-                <div className="grid-overlay" />
-                <div className="scan-line" />
+                {/* Circular Tunnel - Cable Interior */}
+                <div className="tunnel-container">
+                    {Array.from({ length: 15 }).map((_, i) => (
+                        <div
+                            key={i}
+                            className="tunnel-ring"
+                            style={{
+                                animationDelay: `${-i * 0.4}s`,
+                            }}
+                        />
+                    ))}
+                </div>
+
+                {/* Fiber Optic Strands - Vertical light lines */}
+                <div className="fiber-strands">
+                    {Array.from({ length: 30 }).map((_, i) => (
+                        <div
+                            key={i}
+                            className="fiber-strand"
+                            style={{
+                                left: `${(i / 30) * 100}%`,
+                                animationDelay: `${Math.random() * 3}s`,
+                                height: `${60 + Math.random() * 40}%`,
+                                opacity: 0.3 + Math.random() * 0.4,
+                            }}
+                        />
+                    ))}
+                </div>
+
+                {/* Light Pulses traveling through cable */}
+                <div className="light-pulses">
+                    {Array.from({ length: 12 }).map((_, i) => (
+                        <div
+                            key={i}
+                            className="light-pulse"
+                            style={{
+                                animationDelay: `${i * 0.8}s`,
+                                top: `${20 + Math.random() * 60}%`,
+                            }}
+                        />
+                    ))}
+                </div>
+
+                {/* Data Stream Lines flowing along cable */}
+                <div className="data-streams">
+                    {Array.from({ length: 15 }).map((_, i) => (
+                        <div
+                            key={i}
+                            className="data-stream"
+                            style={{
+                                top: `${Math.random() * 100}%`,
+                                animationDelay: `${Math.random() * 3}s`,
+                                animationDuration: `${1.5 + Math.random() * 1.5}s`,
+                            }}
+                        />
+                    ))}
+                </div>
+
+                {/* Circular fiber pattern for depth */}
+                <div className="fiber-pattern" />
+
+                {/* Radial gradient overlay */}
+                <div className="radial-overlay" />
             </div>
 
-            {/* Floating particles */}
+            {/* Light particles streaming forward */}
             <div className="particles">
-                {Array.from({ length: 30 }).map((_, i) => (
+                {Array.from({ length: 60 }).map((_, i) => (
                     <div
                         key={i}
                         className="particle"
@@ -59,9 +118,9 @@ export default function LoginPage({ onLogin }) {
                             left: `${Math.random() * 100}%`,
                             top: `${Math.random() * 100}%`,
                             animationDelay: `${Math.random() * 5}s`,
-                            animationDuration: `${3 + Math.random() * 4}s`,
-                            width: `${2 + Math.random() * 3}px`,
-                            height: `${2 + Math.random() * 3}px`,
+                            animationDuration: `${3 + Math.random() * 3}s`,
+                            width: `${1 + Math.random() * 2}px`,
+                            height: `${15 + Math.random() * 30}px`,
                         }}
                     />
                 ))}

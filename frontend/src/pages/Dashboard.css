@@ -1044,3 +1044,189 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* ── Enhanced Dashboard Animations ─────────────────────────────────── */
+
+/* Metric card entrance animations */
+.metric-card {
+    animation: bounce-in 0.6s ease-out forwards;
+    opacity: 0;
+}
+
+.metric-card:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.metric-card:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.metric-card:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+.metric-card:nth-child(4) {
+    animation-delay: 0.4s;
+}
+
+/* Section card slide-ins */
+.section-card {
+    animation: slide-in-left 0.5s ease-out forwards;
+}
+
+/* Table row animations */
+.data-table tbody tr {
+    animation: slide-in-right 0.4s ease-out forwards;
+    opacity: 0;
+}
+
+.data-table tbody tr:nth-child(1) {
+    animation-delay: 0.05s;
+}
+
+.data-table tbody tr:nth-child(2) {
+    animation-delay: 0.1s;
+}
+
+.data-table tbody tr:nth-child(3) {
+    animation-delay: 0.15s;
+}
+
+.data-table tbody tr:nth-child(4) {
+    animation-delay: 0.2s;
+}
+
+.data-table tbody tr:nth-child(5) {
+    animation-delay: 0.25s;
+}
+
+.data-table tbody tr:nth-child(n+6) {
+    animation-delay: 0.3s;
+}
+
+/* Navigation hover glow */
+.nav-item::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+    background: var(--gradient-primary);
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+    z-index: -1;
+}
+
+.nav-item:hover::before {
+    opacity: 0.1;
+}
+
+.nav-item.active::before {
+    opacity: 0.15;
+}
+
+/* Pulsing status indicators */
+.status-dot.online {
+    animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+
+    0%,
+    100% {
+        box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+        transform: scale(1);
+    }
+
+    50% {
+        box-shadow: 0 0 16px rgba(16, 185, 129, 0.8);
+        transform: scale(1.1);
+    }
+}
+
+/* Alert item entrance */
+.alert-item {
+    animation: slide-in-left 0.4s ease-out forwards;
+}
+
+/* Hovering icons */
+.metric-icon {
+    transition: transform var(--transition-normal);
+}
+
+.metric-card:hover .metric-icon {
+    transform: translateY(-3px) scale(1.1);
+}
+
+/* Topbar button hover effects */
+.action-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.action-btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    transform: translate(-50%, -50%);
+    transition: width 0.4s, height 0.4s;
+}
+
+.action-btn:hover::after {
+    width: 300px;
+    height: 300px;
+}
+
+/* Chart container fade-in */
+.chart-container {
+    animation: fadeInUp 0.6s ease-out forwards;
+    opacity: 0;
+}
+
+/* Agent card stagger animation */
+.agent-card {
+    animation: bounce-in 0.5s ease-out forwards;
+    opacity: 0;
+}
+
+.agent-card:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.agent-card:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.agent-card:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+.agent-card:nth-child(4) {
+    animation-delay: 0.4s;
+}
+
+/* Enhanced glow on hover */
+.section-card:hover {
+    box-shadow: 0 0 30px rgba(124, 58, 237, 0.15);
+}
+
+/* Sidebar logo pulse */
+.sidebar-logo {
+    animation: pulse-glow 3s ease-in-out infinite;
+}
+
+/* Loading state shimmer */
+.loading-state::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+            transparent,
+            rgba(124, 58, 237, 0.1),
+            transparent);
+    animation: shimmer 2s infinite;
+}

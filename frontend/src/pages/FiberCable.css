@@ -1,0 +1,130 @@
+/* Fiber Optic Strands - Vertical Light Lines */
+.fiber-strands {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.fiber-strand {
+    position: absolute;
+    top: 0;
+    width: 2px;
+    background: linear-gradient(to bottom,
+            transparent,
+            rgba(124, 58, 237, 0.6) 30%,
+            rgba(59, 130, 246, 0.4) 50%,
+            rgba(6, 182, 212, 0.3) 70%,
+            transparent);
+    animation: fiber-pulse 4s ease-in-out infinite;
+    box-shadow: 0 0 8px rgba(124, 58, 237, 0.5);
+    filter: blur(1px);
+}
+
+@keyframes fiber-pulse {
+
+    0%,
+    100% {
+        opacity: 0.3;
+        transform: scaleY(1);
+    }
+
+    50% {
+        opacity: 0.8;
+        transform: scaleY(1.1);
+    }
+}
+
+/* Light Pulses Traveling Through Cable */
+.light-pulses {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.light-pulse {
+    position: absolute;
+    left: -10%;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+            rgba(124, 58, 237, 0.8) 0%,
+            rgba(59, 130, 246, 0.4) 50%,
+            transparent 70%);
+    animation: pulse-travel 10s linear infinite;
+    box-shadow:
+        0 0 20px rgba(124, 58, 237, 0.8),
+        0 0 40px rgba(59, 130, 246, 0.4),
+        0 0 60px rgba(6, 182, 212, 0.2);
+    filter: blur(3px);
+}
+
+@keyframes pulse-travel {
+    0% {
+        left: -10%;
+        transform: scale(0.5);
+        opacity: 0;
+    }
+
+    5% {
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.2);
+    }
+
+    95% {
+        opacity: 1;
+    }
+
+    100% {
+        left: 110%;
+        transform: scale(0.5);
+        opacity: 0;
+    }
+}
+
+/* Circular Fiber Pattern */
+.fiber-pattern {
+    position: absolute;
+    inset: 0;
+    background-image:
+        repeating-radial-gradient(circle at center,
+            transparent 0px,
+            transparent 40px,
+            rgba(124, 58, 237, 0.03) 40px,
+            rgba(124, 58, 237, 0.03) 42px),
+        repeating-radial-gradient(circle at center,
+            transparent 0px,
+            transparent 80px,
+            rgba(59, 130, 246, 0.02) 80px,
+            rgba(59, 130, 246, 0.02) 82px);
+    animation: fiber-rotate 30s linear infinite;
+}
+
+@keyframes fiber-rotate {
+    0% {
+        transform: rotate(0deg) scale(1);
+    }
+
+    50% {
+        transform: rotate(180deg) scale(1.1);
+    }
+
+    100% {
+        transform: rotate(360deg) scale(1);
+    }
+}
+
+/* Radial Overlay for Cable Depth */
+.radial-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center,
+            transparent 0%,
+            rgba(10, 14, 26, 0.4) 60%,
+            rgba(0, 0, 0, 0.8) 100%);
+    pointer-events: none;
+}
