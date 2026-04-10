@@ -1,0 +1,24 @@
+# Troubleshooting Service Error 1063
+
+You encountered: `pywintypes.error: (1063, 'StartServiceCtrlDispatcher', ...)`
+
+## Explanation
+**This error is normal** when you try to run a Windows Service script (like `logger_service.py`) directly from the command line without arguments or with the wrong arguments. It expects to be started by the **Windows Service Controller** (background process), not by a user in a terminal.
+
+## Creating the Service Executable
+The file `pythonservice.exe` you found is indeed the special executable that Windows uses to run Python scripts as services. It acts as a bridge between the Windows Service Manager and your Python code.
+
+## Solution: Use the Installer
+Do not try to run `logger_service.py` manually. Instead:
+
+1.  **Right-Click** `install_service.bat`.
+2.  Select **Run as administrator**.
+3.  This script will automatically register `logger_service.py` with `pythonservice.exe` so Windows can manage it.
+
+## Permissions (Critical Step)
+After installing, you MUST set the **Log On** user:
+1.  Open **Services** (`Win+R` -> `services.msc`).
+2.  Find **"Insider Threat Logger Service"**.
+3.  Right-Click -> Properties -> **Log On** tab.
+4.  Select **"This account"**, enter your username (`.\flame`) and password.
+5.  Start the service.

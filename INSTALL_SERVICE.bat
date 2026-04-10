@@ -1,41 +1,65 @@
 @echo off
-REM Install Insider Threat Detection Service
-REM Run as Administrator
+setlocal
+cd /d "%~dp0"
 
-echo ========================================
-echo  Installing Monitoring Service
-echo ========================================
-echo.
+echo ========================================================
+echo   Insider Threat Logger - Service Installer (Python Native)
+echo ========================================================
 
-net session >nul 2>&1
-if %errorLevel% neq 0 (
-    echo ERROR: This script must be run as Administrator!
-    echo Right-click and select "Run as Administrator"
+:: 1. Check for Admin privileges
+openfiles >nul 2>&1
+if %errorlevel% NEQ 0 (
+    echo [ERROR] This script requires Administrator privileges.
+    echo         Please right-click and select "Run as administrator".
     pause
     exit /b 1
 )
 
-echo Installing service...
-python monitoring_service.py install
+:: 2. Configure Paths
+set "SERVICE_NAME=InsiderThreatLogger"
+set "PYTHON_EXE=%~dp0.venv\Scripts\python.exe"
+set "SCRIPT_PATH=%~dp0logger_service.py"
 
-if %errorLevel% equ 0 (
-    echo.
-    echo ========================================
-    echo  Installation Successful!
-    echo ========================================
-    echo.
-    echo Would you like to start the service now? (Y/N)
-    set /p start_now=
-    
-    if /i "%start_now%"=="Y" (
-        net start InsiderThreatMonitor
-        echo.
-        echo Service started successfully!
-    )
-) else (
-    echo.
-    echo Installation failed. Check error messages above.
+:: 3. Stop/Remove existing service (pywin32 style)
+echo [INFO] Cleaning up existing service...
+"%PYTHON_EXE%" "%SCRIPT_PATH%" stop >nul 2>&1
+"%PYTHON_EXE%" "%SCRIPT_PATH%" remove >nul 2>&1
+
+:: Also try NSSM cleanup just in case
+nssm stop %SERVICE_NAME% >nul 2>&1
+nssm remove %SERVICE_NAME% confirm >nul 2>&1
+sc stop %SERVICE_NAME% >nul 2>&1
+sc delete %SERVICE_NAME% >nul 2>&1
+timeout /t 5 /nobreak >nul
+
+:: 4. Install Service (pywin32 style)
+echo [INFO] Installing service %SERVICE_NAME%...
+"%PYTHON_EXE%" "%SCRIPT_PATH%" --startup=auto install
+if %errorlevel% NEQ 0 (
+    echo [ERROR] Failed to install service. 
+    echo         Ensure you are running as Admin.
+    pause
+    exit /b 1
 )
 
-echo.
+:: 5. Set Log On User (Instructional)
+echo [WARN] IMPORTANT: You MUST set the Log On user manually for file access to work.
+echo ----------------------------------------------------
+echo 1. Open Services (Win+R -> services.msc)
+echo 2. Find "Insider Threat Logger Service"
+echo 3. Right-Click -> Properties -> Log On
+echo 4. Select "This account" and enter your username/password.
+echo 5. Start the service.
+echo ----------------------------------------------------
+
+:: 6. Start Service
+echo [INFO] Attempting to start service (might fail if Log On not set)...
+"%PYTHON_EXE%" "%SCRIPT_PATH%" start
+if %errorlevel% NEQ 0 (
+    echo [ERROR] Failed to start service. Check Event Viewer.
+    echo         Did you set the Log On user?
+) else (
+    echo [SUCCESS] Service started.
+)
+
 pause

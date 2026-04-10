@@ -25,7 +25,7 @@ from network_scanner import (
     get_local_ip, get_subnet, get_all_subnets, NetworkWatcher,
 )
 from traffic_monitor import TrafficMonitor, format_bytes
-from usb_monitor import get_usb_monitor
+from Employee_Monitoring_Install.usb_monitor import get_usb_monitor
 
 # ── App Setup ────────────────────────────────────────────────────────
 
@@ -273,6 +273,7 @@ def agent_usb():
     return jsonify({"status": "ok"})
 
 
+
 @app.route("/api/agents", methods=["GET"])
 def agents_list():
     with _state_lock:
@@ -280,6 +281,68 @@ def agents_list():
             "registry": _state["agent_registry"],
             "stats": _state["agent_stats"],
         })
+
+
+@app.route("/api/agent/enhanced", methods=["POST"])
+def agent_enhanced_report():
+    """Handle enhanced agent reports and log to master CSV"""
+    data = flask_request.get_json(silent=True) or {}
+    machine = data.get("machine", {})
+    hostname = machine.get("hostname", "unknown")
+    
+    # Update state
+    with _state_lock:
+        _state["agent_stats"][hostname] = {
+            "last_seen": datetime.now().isoformat(),
+            **data
+        }
+        if hostname in _state["agent_registry"]:
+            _state["agent_registry"][hostname]["last_seen"] = datetime.now().isoformat()
+            
+    # Log to Master CSV
+    try:
+        import csv
+        import os
+        
+        csv_file = "master_activity_log.csv"
+        file_exists = os.path.isfile(csv_file)
+        
+        headers = [
+            "timestamp", "hostname", "ip",
+            "sensitive_files_accessed", "external_emails", "attachments_sent", 
+            "bcc_in_email", "usb_insertions", "files_accessed", "avg_email_size", 
+            "total_emails", "N", "C", "A", "O", "E"
+        ]
+        
+        row = {
+            "timestamp": datetime.now().isoformat(),
+            "hostname": hostname,
+            "ip": machine.get("ip", "unknown"),
+            "sensitive_files_accessed": data.get("sensitive_files_accessed", 0),
+            "external_emails": data.get("external_emails", 0),
+            "attachments_sent": data.get("attachments_sent", 0),
+            "bcc_in_email": data.get("bcc_in_email", 0),
+            "usb_insertions": data.get("usb_insertions", 0),
+            "files_accessed": data.get("files_accessed", 0),
+            "avg_email_size": data.get("avg_email_size", 0),
+            "total_emails": data.get("total_emails", 0),
+            "N": data.get("N", 0),
+            "C": data.get("C", 0),
+            "A": data.get("A", 0),
+            "O": data.get("O", 0),
+            "E": data.get("E", 0),
+        }
+        
+        with open(csv_file, mode='a', newline='') as f:
+            writer = csv.DictWriter(f, fieldnames=headers)
+            if not file_exists:
+                writer.writeheader()
+            writer.writerow(row)
+            
+    except Exception as e:
+        print(f"Error writing to master log: {e}")
+        
+    return jsonify({"status": "ok"})
 
 
 # ── Alerts ───────────────────────────────────────────────────────────

@@ -1,0 +1,11 @@
+# Ignore large data files and binaries
+*.csv
+*.npy
+*.pkl
+*.exe
+*.zip
+*.log
+
+# Keep specific files if needed
+!requirements.txt
+!local_activity_log.csv
